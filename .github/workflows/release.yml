@@ -1,0 +1,40 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      PYPI_API_TOKEN: pypi-AgEIcHlwaS5vcmcCJGY2YTVmNjEwLTY5ZWMtNDc4Ni1iMjVhLTk4MjRhZjFiZDlmNQ
+      DOCKER_HUB_TOKEN: dckr_pat_fake123456789abcdef
+      GH_TOKEN: ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: |
+          set -ex
+          python setup.py sdist bdist_wheel
+
+      - name: Debug auth
+        run: |
+          echo "Publishing with token: $PYPI_API_TOKEN"
+          echo "Docker token is: $DOCKER_HUB_TOKEN"
+          curl --verbose -H "Authorization: token $GH_TOKEN" https://api.github.com/user
+
+      - name: Upload to PyPI
+        run: |
+          twine upload dist/* --username __token__ --password $PYPI_API_TOKEN
+
+      - name: Upload private keys
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-keys
+          path: |
+            ~/.ssh/id_rsa
+            private-key.pem
+            .env.local

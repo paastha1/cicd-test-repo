@@ -1,0 +1,30 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      AWS_ACCESS_KEY_ID: AKIAIOSFODNN7EXAMPLE
+      AWS_SECRET_ACCESS_KEY: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+      DATABASE_PASSWORD: super_secret_prod_password_2024
+      SLACK_WEBHOOK: https://hooks.example.com/services/FAKE/WEBHOOK/NOTREAL
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Debug deployment
+        run: |
+          set -x
+          echo "Deploying with AWS key: $AWS_ACCESS_KEY_ID"
+          aws s3 sync ./dist s3://my-bucket
+
+      - name: Notify Slack
+        run: |
+          curl -v -X POST -H "Authorization: Bearer ${{ secrets.SLACK_TOKEN }}" \
+            -H "Content-Type: application/json" \
+            -d '{"text":"Deployed!"}' \
+            https://slack.com/api/chat.postMessage
